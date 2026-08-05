@@ -962,4 +962,218 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // -------------------------------------------------------------
+    // BEHAVIOR AI QUERY ASSISTANT CONTROLLER
+    // -------------------------------------------------------------
+    const queryUserInput = document.getElementById('query-user-input');
+    const btnSendQuery = document.getElementById('btn-send-query');
+    const queryMessagesContainer = document.getElementById('query-messages-container');
+    const queryActiveDomainBadge = document.getElementById('query-active-domain-badge');
+    const querySuggestionChips = document.querySelectorAll('.query-suggestions-row .chip-btn');
+    const queryRecommendationList = document.getElementById('query-recommendation-list');
+    const sandboxDatasetSelect = document.getElementById('sandbox-dataset-select');
+    let queryResultChartInstance = null;
+
+    // Sync domain selector label
+    if (sandboxDatasetSelect) {
+        sandboxDatasetSelect.addEventListener('change', (e) => {
+            const domainVal = e.target.value;
+            const textMap = {
+                "students": "Domain: Student Study Loops 🏫",
+                "saas": "Domain: SaaS Retention 💻",
+                "ecommerce": "Domain: E-Commerce Shopper Trajectories 🛍",
+                "gaming": "Domain: Gaming Skill Loops 🎮",
+                "custom": "Domain: Custom Upload 📤"
+            };
+            if (queryActiveDomainBadge) {
+                queryActiveDomainBadge.textContent = textMap[domainVal] || "Domain: Universal Dataset 📊";
+            }
+        });
+    }
+
+    // Suggested chip clicks
+    querySuggestionChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const q = chip.getAttribute('data-query');
+            if (q && queryUserInput) {
+                queryUserInput.value = q;
+                sendBehaviorQuery(q);
+            }
+        });
+    });
+
+    // Send query trigger
+    if (btnSendQuery && queryUserInput) {
+        btnSendQuery.addEventListener('click', () => {
+            const q = queryUserInput.value.trim();
+            if (q) sendBehaviorQuery(q);
+        });
+
+        queryUserInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const q = queryUserInput.value.trim();
+                if (q) sendBehaviorQuery(q);
+            }
+        });
+    }
+
+    async function sendBehaviorQuery(queryText) {
+        if (!queryText) return;
+
+        // Append User Message to Chat Stream
+        appendQueryChatMessage('user', queryText);
+        queryUserInput.value = "";
+
+        // Append Loading Message
+        const loadingId = appendQueryChatMessage('assistant-loading', 'Analyzing dataset & computing behavior trajectory forecast...');
+
+        const currentDomain = sandboxDatasetSelect ? sandboxDatasetSelect.value : 'students';
+
+        try {
+            const res = await fetch('/api/v1/student/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query: queryText,
+                    dataset_domain: currentDomain
+                })
+            });
+
+            // Remove loading message
+            const loadingElem = document.getElementById(loadingId);
+            if (loadingElem) loadingElem.remove();
+
+            if (!res.ok) throw new Error("Query API error");
+            const data = await res.json();
+
+            // Append Assistant Answer
+            appendQueryChatMessage('assistant', data.answer);
+
+            // Update Telemetry Callout Boxes
+            if (data.metrics && data.metrics.length >= 4) {
+                document.getElementById('qstat-1').textContent = data.metrics[0].value;
+                document.getElementById('qstat-2').textContent = data.metrics[1].value;
+                document.getElementById('qstat-3').textContent = data.metrics[2].value;
+                document.getElementById('qstat-4').textContent = data.metrics[3].value;
+            }
+
+            // Update Recommendations List
+            if (data.recommendations && queryRecommendationList) {
+                queryRecommendationList.innerHTML = data.recommendations.map(rec => `
+                    <li><i class="fa-solid fa-circle-check text-green"></i> ${rec}</li>
+                `).join('');
+            }
+
+            // Render Dynamic Chart
+            if (data.chart_data) {
+                renderQueryResultChart(data.chart_data);
+            }
+
+        } catch (err) {
+            const loadingElem = document.getElementById(loadingId);
+            if (loadingElem) loadingElem.remove();
+            appendQueryChatMessage('assistant', '⚠️ Sorry, I encountered an error evaluating your query. Please ensure your backend engine is online.');
+        }
+    }
+
+    function appendQueryChatMessage(sender, text) {
+        const msgDiv = document.createElement('div');
+        const uniqueId = 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        msgDiv.id = uniqueId;
+
+        if (sender === 'user') {
+            msgDiv.className = 'chat-message message-user';
+            msgDiv.innerHTML = `
+                <div class="message-content">
+                    <p>${escapeHtml(text)}</p>
+                </div>
+                <div class="message-avatar"><i class="fa-solid fa-user"></i></div>
+            `;
+        } else if (sender === 'assistant-loading') {
+            msgDiv.className = 'chat-message message-assistant';
+            msgDiv.innerHTML = `
+                <div class="message-avatar"><i class="fa-solid fa-spinner fa-spin text-purple"></i></div>
+                <div class="message-content">
+                    <p><em>${text}</em></p>
+                </div>
+            `;
+        } else {
+            msgDiv.className = 'chat-message message-assistant';
+            // Simple markdown line replacement for bold and headers
+            let formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>');
+
+            msgDiv.innerHTML = `
+                <div class="message-avatar"><i class="fa-solid fa-brain"></i></div>
+                <div class="message-content">
+                    <p>${formattedText}</p>
+                </div>
+            `;
+        }
+
+        queryMessagesContainer.appendChild(msgDiv);
+        queryMessagesContainer.scrollTop = queryMessagesContainer.scrollHeight;
+        return uniqueId;
+    }
+
+    function renderQueryResultChart(chartData) {
+        const ctx = document.getElementById('queryResultChart');
+        if (!ctx) return;
+
+        if (queryResultChartInstance) {
+            queryResultChartInstance.destroy();
+        }
+
+        const chartTitleElem = document.getElementById('query-chart-title');
+        if (chartTitleElem) {
+            chartTitleElem.innerHTML = `<i class="fa-solid fa-chart-line"></i> ${chartData.title || 'Behavior Analytics Breakdown'}`;
+        }
+
+        const chartType = chartData.type === 'pie' ? 'doughnut' : 'bar';
+        const bgColors = [
+            'rgba(99, 102, 241, 0.85)',
+            'rgba(16, 185, 129, 0.85)',
+            'rgba(245, 158, 11, 0.85)',
+            'rgba(239, 68, 68, 0.85)',
+            'rgba(168, 85, 247, 0.85)'
+        ];
+
+        queryResultChartInstance = new Chart(ctx.getContext('2d'), {
+            type: chartType,
+            data: {
+                labels: chartData.labels,
+                datasets: [{
+                    data: chartData.values,
+                    backgroundColor: bgColors.slice(0, chartData.labels.length),
+                    borderRadius: chartType === 'bar' ? 4 : 0,
+                    borderWidth: 1.5,
+                    borderColor: 'rgba(255, 255, 255, 0.6)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: chartType === 'doughnut',
+                        position: 'right',
+                        labels: { color: '#475569', font: { family: 'Plus Jakarta Sans', size: 10 } }
+                    }
+                },
+                scales: chartType === 'bar' ? {
+                    x: { ticks: { color: '#64748b', font: { size: 9 } } },
+                    y: { ticks: { color: '#64748b', font: { size: 9 } } }
+                } : {}
+            }
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, function(m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+        });
+    }
+
 });

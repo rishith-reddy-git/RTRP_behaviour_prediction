@@ -21,23 +21,26 @@
                 </div>
                 <div>
                     <h1>Manovra</h1>
-                    <p class="subtitle">Student Digital Twin Analytics & Universal Behavior Prediction Engine</p>
+                    <p class="subtitle">Universal AI Behavior Prediction & Query Engine</p>
                 </div>
             </div>
             
             <!-- Main Navigation Tabs -->
             <nav class="nav-tabs">
                 <button class="tab-btn active" data-tab="tab-classroom">
-                    <i class="fa-solid fa-graduation-cap"></i> Classroom Hub
+                    <i class="fa-solid fa-chart-pie"></i> Universal Analytics & EDA
+                </button>
+                <button class="tab-btn" data-tab="tab-query-assistant">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Query Assistant 💬
+                </button>
+                <button class="tab-btn" data-tab="tab-universal-predictor">
+                    <i class="fa-solid fa-flask"></i> ML Model Sandbox 🧪
                 </button>
                 <button class="tab-btn" data-tab="tab-digital-twin">
                     <i class="fa-solid fa-dna"></i> Digital Twins & Simulator
                 </button>
                 <button class="tab-btn" data-tab="tab-coach">
                     <i class="fa-solid fa-comments"></i> Multi-Agent Coach
-                </button>
-                <button class="tab-btn" data-tab="tab-universal-predictor">
-                    <i class="fa-solid fa-chart-line"></i> Universal Predictor
                 </button>
             </nav>
 
@@ -139,6 +142,110 @@
                                         <tbody id="cohort-tbody"></tbody>
                                     </table>
                                 </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: BEHAVIOR AI QUERY ASSISTANT -->
+            <div class="tab-pane" id="tab-query-assistant">
+                <div class="query-assistant-layout">
+                    <!-- Left: Chat Conversation & Natural Language Input -->
+                    <div class="query-col-left">
+                        <section class="dashboard-card card-query-chat">
+                            <div class="card-header flex-between">
+                                <h2><i class="fa-solid fa-wand-magic-sparkles text-gradient"></i> Behavior AI Query Assistant</h2>
+                                <span class="badge badge-purple" id="query-active-domain-badge">Domain: Student Study Loops 🏫</span>
+                            </div>
+                            <div class="card-body chat-body-container">
+                                <!-- Prompt Suggestion Chips -->
+                                <div class="query-suggestions-row">
+                                    <span class="suggestion-title">Suggested Queries:</span>
+                                    <button class="chip-btn" data-query="What are the top behavioral factors driving churn and risk?">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> Churn Drivers
+                                    </button>
+                                    <button class="chip-btn" data-query="Predict next action for sequence: login, view_item, add_to_cart">
+                                        <i class="fa-solid fa-bolt"></i> Predict Next Action
+                                    </button>
+                                    <button class="chip-btn" data-query="Show behavioral segment distribution and K-Means clusters">
+                                        <i class="fa-solid fa-circle-nodes"></i> Risk Clusters
+                                    </button>
+                                    <button class="chip-btn" data-query="Summarize active dataset health and statistical metrics">
+                                        <i class="fa-solid fa-chart-column"></i> Dataset Overview
+                                    </button>
+                                </div>
+
+                                <!-- Messages Stream -->
+                                <div class="chat-messages-scroll" id="query-messages-container">
+                                    <div class="chat-message message-assistant">
+                                        <div class="message-avatar"><i class="fa-solid fa-brain"></i></div>
+                                        <div class="message-content">
+                                            <p>Hello! I am your <strong>Universal Behavior AI Assistant</strong>. I can analyze any uploaded dataset, audit behavioral trajectories, forecast next user actions, and provide data-driven insights.</p>
+                                            <p>Type a question below or click a suggested query pill above to get started!</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- User Query Composer -->
+                                <div class="chat-composer">
+                                    <input type="text" id="query-user-input" placeholder="Ask anything about your dataset (e.g. 'What drives user drop-off?')...">
+                                    <button class="btn btn-primary" id="btn-send-query">
+                                        <i class="fa-solid fa-paper-plane"></i> Ask AI
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Right: Dynamic Telemetry & Chart Insights -->
+                    <div class="query-col-right">
+                        <section class="dashboard-card card-query-metrics">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-square-poll-vertical"></i> Query Key Telemetry Callouts</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-grid" id="query-stats-grid">
+                                    <div class="stat-box">
+                                        <span class="stat-label">Model Certainty</span>
+                                        <span class="stat-value text-green" id="qstat-1">94.2%</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Primary Driver</span>
+                                        <span class="stat-value text-indigo" id="qstat-2">Punctuality</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-label">At-Risk Cohort</span>
+                                        <span class="stat-value text-red" id="qstat-3">20%</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Query Latency</span>
+                                        <span class="stat-value" id="qstat-4">12 ms</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="dashboard-card card-query-chart">
+                            <div class="card-header flex-between">
+                                <h2 id="query-chart-title"><i class="fa-solid fa-chart-bar"></i> Behavioral Analysis Breakdown</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrapper">
+                                    <canvas id="queryResultChart"></canvas>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="dashboard-card card-query-actions">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-lightbulb"></i> Actionable AI Recommendations</h2>
+                            </div>
+                            <div class="card-body">
+                                <ul class="recommendation-list" id="query-recommendation-list">
+                                    <li><i class="fa-solid fa-check-circle text-green"></i> Ingest user action logs to train sequence RNNs.</li>
+                                    <li><i class="fa-solid fa-check-circle text-indigo"></i> Configure automated warning triggers for drop in engagement.</li>
+                                </ul>
                             </div>
                         </section>
                     </div>
@@ -415,8 +522,11 @@
                             <div class="form-group">
                                 <label for="sandbox-dataset-select">Select Behavior Dataset Domain</label>
                                 <select id="sandbox-dataset-select">
-                                    <option value="students">Student Study Loops (Demo)</option>
-                                    <option value="custom">Upload Custom CSV/JSON File</option>
+                                    <option value="students">Student Study Loops 🏫</option>
+                                    <option value="saas">SaaS Workspace User Retention 💻</option>
+                                    <option value="ecommerce">E-Commerce Shopper Trajectories 🛍</option>
+                                    <option value="gaming">Gaming Skill & Engagement Loops 🎮</option>
+                                    <option value="custom">Upload Custom CSV/JSON File 📤</option>
                                 </select>
                             </div>
                             
