@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Global selector trigger
-    studentTwinSelect.addEventListener('change', (e) => {
+    if (studentTwinSelect) studentTwinSelect.addEventListener('change', (e) => {
         activeStudentTwin = e.target.value;
         loadStudentTwinDashboard();
         resetCoachChat();
@@ -216,13 +216,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Connect main EDA controls
     if (mainEdaDomainSelect) {
-        mainEdaDomainSelect.addEventListener('change', (e) => {
+        if (mainEdaDomainSelect) mainEdaDomainSelect.addEventListener('change', (e) => {
             updateMainEdaView(e.target.value);
         });
     }
 
     if (mainEdaFileInput) {
-        mainEdaFileInput.addEventListener('change', (e) => {
+        if (mainEdaFileInput) mainEdaFileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
 
@@ -276,12 +276,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (btnEdaQuickQuery && edaQuickQueryInput) {
-        btnEdaQuickQuery.addEventListener('click', () => {
+        if (btnEdaQuickQuery) btnEdaQuickQuery.addEventListener('click', () => {
             const q = edaQuickQueryInput.value.trim();
             if (q) runQuickEdaQuery(q);
         });
 
-        edaQuickQueryInput.addEventListener('keydown', (e) => {
+        if (edaQuickQueryInput) edaQuickQueryInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 const q = edaQuickQueryInput.value.trim();
                 if (q) runQuickEdaQuery(q);
@@ -580,7 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // INTERVENTIONS AND INSIGHTS
     // -------------------------------------------------------------
     const interSelect = document.getElementById('intervention-select');
-    interSelect.addEventListener('change', (e) => {
+    if (interSelect) interSelect.addEventListener('change', (e) => {
         fetchInterventionRecommendations(e.target.value);
     });
 
@@ -635,8 +635,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     resetCoachChat();
 
-    chatBtn.addEventListener('click', sendMessageToCoach);
-    chatInput.addEventListener('keydown', (e) => {
+    if (chatBtn) chatBtn.addEventListener('click', sendMessageToCoach);
+    if (chatInput) chatInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') sendMessageToCoach();
     });
 
@@ -754,10 +754,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnSandboxPredict = document.getElementById('btn-sandbox-predict');
 
     // Slider display listeners
-    sEpochs.addEventListener('input', (e) => {
+    if (sEpochs) sEpochs.addEventListener('input', (e) => {
         document.getElementById('sandbox-epochs-val').textContent = e.target.value;
     });
-    sLr.addEventListener('input', (e) => {
+    if (sLr) sLr.addEventListener('input', (e) => {
         const val = (parseFloat(e.target.value) / 10000).toFixed(4);
         document.getElementById('sandbox-lr-val').textContent = val;
     });
@@ -813,17 +813,20 @@ document.addEventListener('DOMContentLoaded', () => {
             sFeaturesCheckboxes.appendChild(div);
             sandboxSelectedFeatures.push(h);
 
-            div.querySelector('input').addEventListener('change', (e) => {
-                if (e.target.checked) {
-                    sandboxSelectedFeatures.push(e.target.value);
-                } else {
-                    sandboxSelectedFeatures = sandboxSelectedFeatures.filter(f => f !== e.target.value);
-                }
-            });
+            const inp = div.querySelector('input');
+            if (inp) {
+                inp.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        sandboxSelectedFeatures.push(e.target.value);
+                    } else {
+                        sandboxSelectedFeatures = sandboxSelectedFeatures.filter(f => f !== e.target.value);
+                    }
+                });
+            }
         });
     }
 
-    sTargetSelect.addEventListener('change', (e) => {
+    if (sTargetSelect) sTargetSelect.addEventListener('change', (e) => {
         sandboxSelectedTarget = e.target.value;
         if (currentSandboxDataset) {
             updateSandboxFeaturesList(currentSandboxDataset.headers);
@@ -852,7 +855,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadPresetSandboxDataset();
 
-    sDatasetSelect.addEventListener('change', (e) => {
+    if (sDatasetSelect) sDatasetSelect.addEventListener('change', (e) => {
         const val = e.target.value;
         if (val === 'custom') {
             sUploadGroup.classList.remove('hide');
@@ -865,7 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    sFileInput.addEventListener('change', (e) => {
+    if (sFileInput) sFileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
@@ -917,7 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Train trigger
-    sTrainForm.addEventListener('submit', async (e) => {
+    if (sTrainForm) sTrainForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (sandboxSelectedFeatures.length === 0) {
             alert("Select at least one feature column (X variable).");
@@ -1087,7 +1090,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    sInferenceForm.addEventListener('submit', async (e) => {
+    if (sInferenceForm) sInferenceForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const inputs = {};
         const fd = new FormData(sInferenceForm);
@@ -1150,7 +1153,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sync domain selector label
     if (sandboxDatasetSelect) {
-        sandboxDatasetSelect.addEventListener('change', (e) => {
+        if (sandboxDatasetSelect) sandboxDatasetSelect.addEventListener('change', (e) => {
             const domainVal = e.target.value;
             const textMap = {
                 "students": "Domain: Student Study Loops 🏫",
@@ -1178,12 +1181,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Send query trigger
     if (btnSendQuery && queryUserInput) {
-        btnSendQuery.addEventListener('click', () => {
+        if (btnSendQuery) btnSendQuery.addEventListener('click', () => {
             const q = queryUserInput.value.trim();
             if (q) sendBehaviorQuery(q);
         });
 
-        queryUserInput.addEventListener('keydown', (e) => {
+        if (queryUserInput) queryUserInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 const q = queryUserInput.value.trim();
                 if (q) sendBehaviorQuery(q);
