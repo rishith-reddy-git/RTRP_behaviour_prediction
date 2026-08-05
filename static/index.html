@@ -52,8 +52,8 @@
             </div>
         </header>
 
-        <!-- Global Student Selector (Visible for student-related tabs) -->
-        <div class="twin-selector-header" id="global-student-selector-row">
+        <!-- Global Student Selector (Shown only inside Digital Twins tab) -->
+        <div class="twin-selector-header hide" id="global-student-selector-row">
             <label for="student-twin-select">Select Active Student Profile:</label>
             <select id="student-twin-select">
                 <option value="101">Emma Watson</option>
@@ -72,76 +72,134 @@
         <!-- Main Dashboard View -->
         <main class="dashboard-main-content">
             
-            <!-- TAB 1: CLASSROOM HUB -->
+            <!-- TAB 1: UNIVERSAL BEHAVIOR ANALYTICS & EDA -->
             <div class="tab-pane active" id="tab-classroom">
-                <div class="classroom-layout">
+                <div class="classroom-layout" style="grid-template-columns: 1.1fr 1fr;">
+                    <!-- Left: Ingestion & Data Profiler -->
                     <div class="classroom-left">
-                        <!-- Cohort segments list -->
-                        <section class="dashboard-card card-cohort-categories">
-                            <div class="card-header">
-                                <h2><i class="fa-solid fa-people-group"></i> Behavioral Cohorts & Clusters</h2>
+                        <!-- Dataset Source Selector Card -->
+                        <section class="dashboard-card card-dataset-selector">
+                            <div class="card-header flex-between">
+                                <h2><i class="fa-solid fa-file-import text-gradient"></i> Ingest Behavior Dataset</h2>
+                                <span class="badge badge-purple" id="main-eda-domain-badge">Active Domain: SaaS Workspace Retention 💻</span>
                             </div>
                             <div class="card-body">
-                                <div class="segments-grid">
-                                    <div class="segment-box">
-                                        <div class="segment-header text-green"><i class="fa-solid fa-circle-check"></i> Focus Achievers</div>
-                                        <ul class="segment-list" id="list-high-achievers"></ul>
+                                <div class="form-group" style="margin-bottom: 0.75rem;">
+                                    <label for="main-eda-domain-select">Select Dataset Domain or Source</label>
+                                    <select id="main-eda-domain-select">
+                                        <option value="saas">SaaS Workspace User Retention 💻</option>
+                                        <option value="ecommerce">E-Commerce Shopper Trajectories 🛍</option>
+                                        <option value="gaming">Gaming Skill & Engagement Loops 🎮</option>
+                                        <option value="students">Student Study Loops 🏫</option>
+                                        <option value="custom">Upload Custom CSV/JSON File 📤</option>
+                                    </select>
+                                </div>
+                                
+                                <div id="main-eda-upload-group" class="form-group hide" style="margin-bottom: 0.75rem;">
+                                    <label for="main-eda-file-input">Upload Custom Behavior File (.csv, .json)</label>
+                                    <input type="file" id="main-eda-file-input" accept=".csv,.json">
+                                </div>
+
+                                <!-- Key Data Profiling Stats -->
+                                <div class="stats-grid" id="main-eda-stats-grid">
+                                    <div class="stat-box">
+                                        <span class="stat-label">Total Ingested Records</span>
+                                        <span class="stat-value text-indigo" id="eda-stat-rows">14,250</span>
                                     </div>
-                                    <div class="segment-box">
-                                        <div class="segment-header text-indigo"><i class="fa-solid fa-circle-info"></i> Average Steady</div>
-                                        <ul class="segment-list" id="list-average-steady"></ul>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Features Count</span>
+                                        <span class="stat-value" id="eda-stat-cols">6 Features</span>
                                     </div>
-                                    <div class="segment-box">
-                                        <div class="segment-header text-red"><i class="fa-solid fa-circle-exclamation"></i> Vulnerable Risk</div>
-                                        <ul class="segment-list" id="list-vulnerable-burnout"></ul>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Primary Target (Y)</span>
+                                        <span class="stat-value text-green" id="eda-stat-target">Renewal Status</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Data Health Index</span>
+                                        <span class="stat-value text-green" id="eda-stat-health">100% Clean</span>
                                     </div>
                                 </div>
                             </div>
                         </section>
 
-                        <!-- Early warning warnings feed -->
-                        <section class="dashboard-card card-early-warning">
+                        <!-- Data Explorer Data Frame Preview -->
+                        <section class="dashboard-card card-data-preview">
                             <div class="card-header">
-                                <h2><i class="fa-solid fa-triangle-exclamation"></i> Early Warning Alerts Feed</h2>
+                                <h2><i class="fa-solid fa-table"></i> Behavior Dataset Data Frame Preview</h2>
                             </div>
-                            <div class="card-body feed-body">
-                                <ul class="alert-feed-list" id="alerts-list-feed"></ul>
+                            <div class="card-body">
+                                <div class="table-container" style="max-height: 180px; overflow-y: auto;">
+                                    <table class="comparison-table" id="main-eda-preview-table" style="width: 100%;">
+                                        <thead id="main-eda-preview-thead"></thead>
+                                        <tbody id="main-eda-preview-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Cohort Persona Segments -->
+                        <section class="dashboard-card card-cohort-categories">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-people-group"></i> Ingested Persona Cohorts & Risk Tiers</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="segments-grid" id="main-eda-segments-grid">
+                                    <div class="segment-box">
+                                        <div class="segment-header text-green"><i class="fa-solid fa-circle-check"></i> Power Champions (45%)</div>
+                                        <p style="font-size:0.75rem; color:var(--text-secondary);">High seat utilization, weekly active power feature usage.</p>
+                                    </div>
+                                    <div class="segment-box">
+                                        <div class="segment-header text-indigo"><i class="fa-solid fa-circle-info"></i> Core Adopters (38%)</div>
+                                        <p style="font-size:0.75rem; color:var(--text-secondary);">Steady activity loops, standard support ticket resolution.</p>
+                                    </div>
+                                    <div class="segment-box">
+                                        <div class="segment-header text-red"><i class="fa-solid fa-circle-exclamation"></i> At-Risk Workspaces (17%)</div>
+                                        <p style="font-size:0.75rem; color:var(--text-secondary);">Declining login frequency, elevated escalation tickets.</p>
+                                    </div>
+                                </div>
                             </div>
                         </section>
                     </div>
 
+                    <!-- Right: Embeddings Scatter & AI Query Bar -->
                     <div class="classroom-right">
-                        <!-- Embeddings Scatter Plot -->
+                        <!-- High Dimensional Clustering Scatter Plot -->
                         <section class="dashboard-card card-embeddings-scatter">
                             <div class="card-header">
-                                <h2><i class="fa-solid fa-circle-nodes"></i> Cognitive Embeddings Projections (K-Means)</h2>
+                                <h2><i class="fa-solid fa-circle-nodes"></i> Behavioral Clustering Embeddings (K-Means / PCA)</h2>
                             </div>
                             <div class="card-body">
-                                <div class="chart-wrapper">
+                                <div class="chart-wrapper" style="height: 240px;">
                                     <canvas id="embeddingsScatterChart"></canvas>
                                 </div>
                             </div>
                         </section>
 
-                        <!-- Cohort compare table -->
-                        <section class="dashboard-card card-cohort-comparison">
+                        <!-- Inline AI Behavior Assistant Query Card -->
+                        <section class="dashboard-card card-main-eda-query">
                             <div class="card-header">
-                                <h2><i class="fa-solid fa-table-list"></i> Departmental Cohort Benchmarks</h2>
+                                <h2><i class="fa-solid fa-wand-magic-sparkles text-gradient"></i> Quick AI Behavior Query</h2>
                             </div>
                             <div class="card-body">
-                                <div class="table-container" style="max-height: 250px;">
-                                    <table class="comparison-table" id="cohort-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Department / Group</th>
-                                                <th>Avg CGPA</th>
-                                                <th>Burnout Risk</th>
-                                                <th>Activity Index</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="cohort-tbody"></tbody>
-                                    </table>
+                                <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:0.5rem;">Ask any natural language question about the ingested dataset:</p>
+                                <div class="query-suggestions-row" style="margin-bottom:0.6rem;">
+                                    <button class="chip-btn" data-query="What factors drive user churn and risk?">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> Churn Drivers
+                                    </button>
+                                    <button class="chip-btn" data-query="Predict next action for sequence: login, view_item, add_to_cart">
+                                        <i class="fa-solid fa-bolt"></i> Action Predictor
+                                    </button>
+                                    <button class="chip-btn" data-query="Show feature importances SHAP weights">
+                                        <i class="fa-solid fa-chart-bar"></i> Feature Weights
+                                    </button>
                                 </div>
+                                <div class="chat-composer">
+                                    <input type="text" id="eda-quick-query-input" placeholder="e.g. 'What features correlate most with retention?'">
+                                    <button class="btn btn-primary" id="btn-eda-quick-query">
+                                        <i class="fa-solid fa-paper-plane"></i> Ask AI
+                                    </button>
+                                </div>
+                                <div id="eda-quick-query-result" class="hide" style="margin-top:0.75rem; padding:0.65rem; background:rgba(139,92,246,0.05); border:1px solid rgba(139,92,246,0.15); border-radius:12px; font-size:0.8rem; line-height:1.45;"></div>
                             </div>
                         </section>
                     </div>

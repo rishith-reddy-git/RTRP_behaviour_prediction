@@ -43,11 +43,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const tabId = btn.getAttribute('data-tab');
             document.getElementById(tabId).classList.add('active');
 
-            // Hide global student selector on Universal Predictor tab
-            if (tabId === 'tab-universal-predictor') {
-                globalStudentRow.classList.add('hide');
-            } else {
+            // Hide global student selector unless on Digital Twin tab
+            if (tabId === 'tab-digital-twin') {
                 globalStudentRow.classList.remove('hide');
+            } else {
+                globalStudentRow.classList.add('hide');
             }
 
             // Refresh tab-specific layouts
@@ -67,86 +67,260 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // -------------------------------------------------------------
-    // TAB 1: CLASSROOM HUB CONTROLLER
+    // TAB 1: UNIVERSAL BEHAVIOR ANALYTICS & EDA CONTROLLER
     // -------------------------------------------------------------
+    const mainEdaDomainSelect = document.getElementById('main-eda-domain-select');
+    const mainEdaDomainBadge = document.getElementById('main-eda-domain-badge');
+    const mainEdaUploadGroup = document.getElementById('main-eda-upload-group');
+    const mainEdaFileInput = document.getElementById('main-eda-file-input');
+    const btnEdaQuickQuery = document.getElementById('btn-eda-quick-query');
+    const edaQuickQueryInput = document.getElementById('eda-quick-query-input');
+    const edaQuickQueryResult = document.getElementById('eda-quick-query-result');
+
+    const DOMAIN_PRESETS = {
+        saas: {
+            badge: "Active Domain: SaaS Workspace Retention 💻",
+            rows: "14,250",
+            cols: "6 Features",
+            target: "Renewal Status",
+            headers: ["Workspace_ID", "Active_Seats", "Power_Features_Used", "Support_Tickets", "Days_Inactive", "Churn_Risk"],
+            preview: [
+                {"Workspace_ID": "WS-901", "Active_Seats": 48, "Power_Features_Used": 12, "Support_Tickets": 1, "Days_Inactive": 2, "Churn_Risk": "Low"},
+                {"Workspace_ID": "WS-902", "Active_Seats": 5, "Power_Features_Used": 2, "Support_Tickets": 8, "Days_Inactive": 14, "Churn_Risk": "High"},
+                {"Workspace_ID": "WS-903", "Active_Seats": 20, "Power_Features_Used": 8, "Support_Tickets": 3, "Days_Inactive": 4, "Churn_Risk": "Medium"},
+                {"Workspace_ID": "WS-904", "Active_Seats": 120, "Power_Features_Used": 25, "Support_Tickets": 0, "Days_Inactive": 1, "Churn_Risk": "Low"},
+                {"Workspace_ID": "WS-905", "Active_Seats": 12, "Power_Features_Used": 4, "Support_Tickets": 5, "Days_Inactive": 9, "Churn_Risk": "High"}
+            ],
+            segments: [
+                { title: "Power Champions (45%)", type: "text-green", desc: "High seat utilization, weekly active power feature usage." },
+                { title: "Core Adopters (38%)", type: "text-indigo", desc: "Steady activity loops, standard support ticket resolution." },
+                { title: "At-Risk Workspaces (17%)", type: "text-red", desc: "Declining login frequency, elevated escalation tickets." }
+            ]
+        },
+        ecommerce: {
+            badge: "Active Domain: E-Commerce Shopper Trajectories 🛍",
+            rows: "28,400",
+            cols: "7 Features",
+            target: "Checkout Conversion",
+            headers: ["Session_ID", "Dwell_Time_Sec", "Pages_Viewed", "Cart_Items", "Coupon_Used", "Checkout_Completed"],
+            preview: [
+                {"Session_ID": "SESS-101", "Dwell_Time_Sec": 420, "Pages_Viewed": 12, "Cart_Items": 3, "Coupon_Used": "Yes", "Checkout_Completed": "Yes"},
+                {"Session_ID": "SESS-102", "Dwell_Time_Sec": 45, "Pages_Viewed": 2, "Cart_Items": 0, "Coupon_Used": "No", "Checkout_Completed": "No"},
+                {"Session_ID": "SESS-103", "Dwell_Time_Sec": 180, "Pages_Viewed": 6, "Cart_Items": 1, "Coupon_Used": "No", "Checkout_Completed": "No"},
+                {"Session_ID": "SESS-104", "Dwell_Time_Sec": 680, "Pages_Viewed": 18, "Cart_Items": 5, "Coupon_Used": "Yes", "Checkout_Completed": "Yes"},
+                {"Session_ID": "SESS-105", "Dwell_Time_Sec": 310, "Pages_Viewed": 8, "Cart_Items": 2, "Coupon_Used": "Yes", "Checkout_Completed": "Yes"}
+            ],
+            segments: [
+                { title: "High-Intent Shoppers (52%)", type: "text-green", desc: "High product dwell time, multi-item carts, coupon conversion." },
+                { title: "Window Browsers (33%)", type: "text-indigo", desc: "Moderate category exploration without active cart additions." },
+                { title: "Cart Abandoners (15%)", type: "text-red", desc: "Added items to cart but exited before completing checkout." }
+            ]
+        },
+        gaming: {
+            badge: "Active Domain: Gaming Skill & Engagement Loops 🎮",
+            rows: "89,400",
+            cols: "6 Features",
+            target: "Day-7 Retention",
+            headers: ["Player_ID", "Session_Minutes", "Match_Win_Ratio", "Quests_Done", "Rage_Quits", "D7_Retained"],
+            preview: [
+                {"Player_ID": "PLY-001", "Session_Minutes": 120, "Match_Win_Ratio": 0.65, "Quests_Done": 8, "Rage_Quits": 0, "D7_Retained": "Yes"},
+                {"Player_ID": "PLY-002", "Session_Minutes": 25, "Match_Win_Ratio": 0.20, "Quests_Done": 1, "Rage_Quits": 4, "D7_Retained": "No"},
+                {"Player_ID": "PLY-003", "Session_Minutes": 60, "Match_Win_Ratio": 0.50, "Quests_Done": 4, "Rage_Quits": 1, "D7_Retained": "Yes"},
+                {"Player_ID": "PLY-004", "Session_Minutes": 180, "Match_Win_Ratio": 0.82, "Quests_Done": 15, "Rage_Quits": 0, "D7_Retained": "Yes"},
+                {"Player_ID": "PLY-005", "Session_Minutes": 30, "Match_Win_Ratio": 0.30, "Quests_Done": 2, "Rage_Quits": 2, "D7_Retained": "No"}
+            ],
+            segments: [
+                { title: "Hardcore Competitors (35%)", type: "text-green", desc: "Long daily sessions, high quest ratio, active Battle Pass progress." },
+                { title: "Casual Explorers (48%)", type: "text-indigo", desc: "Social party matches, moderate win rates." },
+                { title: "Frustrated Players (17%)", type: "text-red", desc: "Loss streaks, high rage-quit probability." }
+            ]
+        },
+        students: {
+            badge: "Active Domain: Student Study Loops 🏫",
+            rows: "10 Twins",
+            cols: "6 Features",
+            target: "Burnout Risk Tier",
+            headers: ["Student_ID", "CGPA", "Attendance_Rate", "Forum_Posts", "Late_Submissions", "Burnout_Risk"],
+            preview: [
+                {"Student_ID": "101", "CGPA": 7.45, "Attendance_Rate": "92%", "Forum_Posts": 14, "Late_Submissions": 1, "Burnout_Risk": "Low"},
+                {"Student_ID": "102", "CGPA": 6.20, "Attendance_Rate": "65%", "Forum_Posts": 2, "Late_Submissions": 7, "Burnout_Risk": "High"},
+                {"Student_ID": "103", "CGPA": 8.20, "Attendance_Rate": "88%", "Forum_Posts": 18, "Late_Submissions": 3, "Burnout_Risk": "Medium"},
+                {"Student_ID": "105", "CGPA": 9.50, "Attendance_Rate": "98%", "Forum_Posts": 32, "Late_Submissions": 0, "Burnout_Risk": "Low"},
+                {"Student_ID": "106", "CGPA": 7.10, "Attendance_Rate": "74%", "Forum_Posts": 8, "Late_Submissions": 5, "Burnout_Risk": "High"}
+            ],
+            segments: [
+                { title: "Hyper-Focused Achievers (40%)", type: "text-green", desc: "Consistently high CGPA, early submission timing." },
+                { title: "Collaborative Pathfinders (40%)", type: "text-indigo", desc: "Active peer group study, steady academic trajectory." },
+                { title: "Vulnerable Burnout Candidates (20%)", type: "text-red", desc: "Declining portal activity, late-night cramming loops." }
+            ]
+        }
+    };
+
     async function loadClassroomDashboard() {
         try {
-            // 1. Fetch Students lists
-            const res = await fetch(API_STUDENTS_LIST);
-            if (!res.ok) throw new Error();
-            const students = await res.json();
+            const domainKey = mainEdaDomainSelect ? mainEdaDomainSelect.value : 'saas';
+            updateMainEdaView(domainKey);
 
-            const highList = document.getElementById('list-high-achievers');
-            const steadyList = document.getElementById('list-average-steady');
-            const riskList = document.getElementById('list-vulnerable-burnout');
-
-            highList.innerHTML = "";
-            steadyList.innerHTML = "";
-            riskList.innerHTML = "";
-
-            students.forEach(s => {
-                const li = document.createElement('li');
-                li.textContent = `${s.name} (${s.cgpa})`;
-                li.addEventListener('click', () => {
-                    activeStudentTwin = s.user_id;
-                    studentTwinSelect.value = s.user_id;
-                    // Switch to profile tab
-                    document.querySelector('.tab-btn[data-tab="tab-digital-twin"]').click();
-                });
-
-                if (s.cgpa >= 8.8) {
-                    highList.appendChild(li);
-                } else if (s.cgpa < 7.3) {
-                    riskList.appendChild(li);
-                } else {
-                    steadyList.appendChild(li);
-                }
-            });
-
-            // Populate Alerts Feed
-            const alertsFeed = document.getElementById('alerts-list-feed');
-            alertsFeed.innerHTML = "";
-            students.forEach(s => {
-                let alertItem = document.createElement('li');
-                if (s.burnout_risk === 'High') {
-                    alertItem.className = 'alert-feed-item critical';
-                    alertItem.innerHTML = `
-                        <div class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                        <div class="alert-info">
-                            <h4>Critical Burnout Alert</h4>
-                            <p>${s.name} exhibits severe attention drop with stress levels at ${s.stress_probability}%.</p>
-                        </div>
-                    `;
-                    alertsFeed.appendChild(alertItem);
-                } else if (s.burnout_risk === 'Medium') {
-                    alertItem.className = 'alert-feed-item warning';
-                    alertItem.innerHTML = `
-                        <div class="alert-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
-                        <div class="alert-info">
-                            <h4>Moderate Fatigue Warning</h4>
-                            <p>${s.name}'s study consistency fluctuated this week. Risk is rising.</p>
-                        </div>
-                    `;
-                    alertsFeed.appendChild(alertItem);
-                }
-            });
-
-            // 2. Fetch Embeddings Scatter plot
+            // Fetch Embeddings Scatter plot
             const embRes = await fetch(API_STUDENT_EMBEDDINGS);
             if (embRes.ok) {
                 const embData = await embRes.json();
                 renderScatterPlot(embData);
             }
-
-            // 3. Fetch Department Cohort compare
-            const cohortRes = await fetch(API_STUDENT_COHORT);
-            if (cohortRes.ok) {
-                const cohortData = await cohortRes.json();
-                populateCohortTable(cohortData.departmental);
-            }
-
         } catch (err) {
             console.error("Classroom loading failed", err);
+        }
+    }
+
+    function updateMainEdaView(domainKey) {
+        if (domainKey === 'custom') {
+            mainEdaUploadGroup.classList.remove('hide');
+            mainEdaDomainBadge.textContent = "Active Domain: Custom Upload 📤";
+            return;
+        }
+
+        mainEdaUploadGroup.classList.add('hide');
+        const preset = DOMAIN_PRESETS[domainKey] || DOMAIN_PRESETS.saas;
+
+        mainEdaDomainBadge.textContent = preset.badge;
+        document.getElementById('eda-stat-rows').textContent = preset.rows;
+        document.getElementById('eda-stat-cols').textContent = preset.cols;
+        document.getElementById('eda-stat-target').textContent = preset.target;
+        document.getElementById('eda-stat-health').textContent = "100% Clean";
+
+        // Render preview table
+        renderMainEdaPreview(preset.headers, preset.preview);
+
+        // Render Segments
+        const segGrid = document.getElementById('main-eda-segments-grid');
+        if (segGrid && preset.segments) {
+            segGrid.innerHTML = preset.segments.map(s => `
+                <div class="segment-box">
+                    <div class="segment-header ${s.type}"><i class="fa-solid fa-circle-check"></i> ${s.title}</div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary);">${s.desc}</p>
+                </div>
+            `).join('');
+        }
+    }
+
+    function renderMainEdaPreview(headers, rows) {
+        const thead = document.getElementById('main-eda-preview-thead');
+        const tbody = document.getElementById('main-eda-preview-tbody');
+        if (!thead || !tbody) return;
+
+        thead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+        tbody.innerHTML = rows.map(r => `
+            <tr>${headers.map(h => `<td>${r[h] ?? '--'}</td>`).join('')}</tr>
+        `).join('');
+    }
+
+    // Connect main EDA controls
+    if (mainEdaDomainSelect) {
+        mainEdaDomainSelect.addEventListener('change', (e) => {
+            updateMainEdaView(e.target.value);
+        });
+    }
+
+    if (mainEdaFileInput) {
+        mainEdaFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (evt) => {
+                try {
+                    const content = evt.target.result;
+                    let parsed = [];
+                    if (file.name.endsWith('.json')) {
+                        parsed = JSON.parse(content);
+                    } else {
+                        const lines = content.split('\n').map(l => l.trim()).filter(Boolean);
+                        const headers = lines[0].split(',').map(h => h.trim());
+                        parsed = lines.slice(1).map(l => {
+                            const vals = l.split(',').map(v => v.trim());
+                            const obj = {};
+                            headers.forEach((h, i) => {
+                                const val = vals[i];
+                                obj[h] = isNaN(val) || val === "" ? val : parseFloat(val);
+                            });
+                            return obj;
+                        });
+                    }
+
+                    const headers = Object.keys(parsed[0]);
+                    document.getElementById('eda-stat-rows').textContent = parsed.length;
+                    document.getElementById('eda-stat-cols').textContent = headers.length + " Features";
+                    document.getElementById('eda-stat-target').textContent = headers[headers.length - 1];
+                    document.getElementById('eda-stat-health').textContent = "Uploaded File Validated";
+
+                    renderMainEdaPreview(headers, parsed.slice(0, 5));
+                    mainEdaDomainBadge.textContent = `Active Domain: ${file.name} 📤`;
+
+                } catch (err) {
+                    alert("Invalid CSV or JSON file uploaded.");
+                }
+            };
+            reader.readAsText(file);
+        });
+    }
+
+    // Connect inline Quick Query buttons
+    document.querySelectorAll('.card-main-eda-query .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const q = btn.getAttribute('data-query');
+            if (q && edaQuickQueryInput) {
+                edaQuickQueryInput.value = q;
+                runQuickEdaQuery(q);
+            }
+        });
+    });
+
+    if (btnEdaQuickQuery && edaQuickQueryInput) {
+        btnEdaQuickQuery.addEventListener('click', () => {
+            const q = edaQuickQueryInput.value.trim();
+            if (q) runQuickEdaQuery(q);
+        });
+
+        edaQuickQueryInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const q = edaQuickQueryInput.value.trim();
+                if (q) runQuickEdaQuery(q);
+            }
+        });
+    }
+
+    async function runQuickEdaQuery(queryText) {
+        if (!edaQuickQueryResult) return;
+        edaQuickQueryResult.classList.remove('hide');
+        edaQuickQueryResult.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-purple"></i> Analyzing query & cross-referencing dataset features...';
+
+        const domainVal = mainEdaDomainSelect ? mainEdaDomainSelect.value : 'saas';
+
+        try {
+            const res = await fetch('/api/v1/student/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query: queryText,
+                    dataset_domain: domainVal
+                })
+            });
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+
+            let formatted = data.answer
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+
+            edaQuickQueryResult.innerHTML = `
+                <div style="font-weight:700; color:var(--purple-neon); margin-bottom:0.35rem;">
+                    <i class="fa-solid fa-brain"></i> AI Behavior Engine Response:
+                </div>
+                <div>${formatted}</div>
+            `;
+        } catch (err) {
+            edaQuickQueryResult.innerHTML = '⚠️ Query evaluation failed. Please check backend connection.';
         }
     }
 
@@ -1175,5 +1349,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
         });
     }
+
+    // Initialize Universal EDA Dashboard on initial load
+    loadClassroomDashboard();
 
 });
